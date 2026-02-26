@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 720px; margin: 0 auto; }
+    input { width: 100%; padding: 12px; font-size: 16px; }
+    button { padding: 12px 14px; margin-top: 10px; font-weight: 700; cursor: pointer; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row button { flex: 1; }
+    #qrBox { margin-top: 18px; padding: 16px; border: 1px solid #ddd; border-radius: 12px; display: inline-block; }
+    .hint { color: #444; font-size: 14px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <h2>QR Code Generator</h2>
+  <p class="hint">Paste your URL (Website link / WhatsApp link / Google form etc.)</p>
+
+  <input id="link" placeholder="https://your-site.com" />
+
+  <div class="row">
+    <button onclick="generateQR()">Generate QR</button>
+    <button onclick="downloadPNG()">Download PNG</button>
+    <button onclick="clearQR()">Clear</button>
+  </div>
+
+  <div id="qrBox" style="display:none;">
+    <div id="qr"></div>
+  </div>
+
+  <p class="hint">
+    ✅ QR will not expire if the link stays the same. <br/>
+    ✅ For printing: keep QR at least <b>2.5cm x 2.5cm</b> with white margin.
+  </p>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+  <script>
+    let qrInstance;
+
+    function generateQR() {
+      const url = document.getElementById("link").value.trim();
+      if (!url) return alert("Please paste a link first.");
+
+      document.getElementById("qr").innerHTML = "";
+      document.getElementById("qrBox").style.display = "inline-block";
+
+      // Bigger size for better print quality
+      qrInstance = new QRCode(document.getElementById("qr"), {
+        text: url,
+        width: 320,
+        height: 320
+      });
+    }
+
+    function downloadPNG() {
+      const img = document.querySelector("#qr img");
+      const canvas = document.querySelector("#qr canvas");
+
+      // qrcodejs sometimes uses img, sometimes canvas
+      let dataUrl = "";
+      if (img && img.src) dataUrl = img.src;
+      else if (canvas) dataUrl = canvas.toDataURL("image/png");
+      else return alert("Generate QR first.");
+
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = "qr-code.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function clearQR() {
+      document.getElementById("link").value = "";
+      document.getElementById("qr").innerHTML = "";
+      document.getElementById("qrBox").style.display = "none";
+    }
+  </script>
+</body>
+</html>
